@@ -69,7 +69,6 @@ workflows:
         script: |
           cordova prepare ios
           #xcode-project use-profiles
-        
           package_type=$(defaults read ~/export_options.plist method)
           identity=$(defaults read ~/export_options.plist signingCertificate)
           team=$(defaults read ~/export_options.plist teamID)
