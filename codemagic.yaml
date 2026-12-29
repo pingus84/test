@@ -91,7 +91,7 @@ workflows:
        #         }
        #       }
        #   EOF
-          cordova build ios --release --device --buildConfig='build.json' 
+       #   cordova build ios --release --device --buildConfig='build.json' 
     artifacts:
       - build/ios/ipa/*.ipa
       - /Users/builder/clone/platforms/ios/build/device/*.ipa
