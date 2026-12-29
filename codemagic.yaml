@@ -29,7 +29,22 @@ workflows:
       - name: Setup iOS
         script: |
           cordova platform remove ios --nosave
-          cordova platform add ios --confirm --no-interactive --noresources --save  
+          cordova platform add ios --confirm --no-interactive --noresources --save
+          cat << 'EOF' >> platforms/ios/Podfile
+
+          post_install do |installer|
+            installer.pods_project.targets.each do |target|
+              target.build_configurations.each do |config|
+                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+                if target.respond_to?(:product_type) && target.product_type == 'com.apple.product-type.bundle'
+                  config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+                end
+              end
+            end
+          end
+          EOF
+          (cd platforms/ios && pod install --repo-update)
+
       - name: Set up keychain to be used for codesigning using Codemagic CLI 'keychain' command
         script: |
           keychain initialize
