@@ -31,9 +31,6 @@ workflows:
           cordova platform remove ios --nosave
           cordova platform add ios --confirm --no-interactive --noresources --save
           
-          # Force le linkage statique si use_frameworks! est utilisé par Cordova
-          sed -i '' 's/use_frameworks!/use_frameworks! :linkage => :static/g' platforms/ios/Podfile
-          
           cat << 'EOF' >> platforms/ios/Podfile
 
           post_install do |installer|
@@ -47,7 +44,15 @@ workflows:
             end
           end
           EOF
+          
           (cd platforms/ios && pod install --repo-update)
+          
+          # Contourne le bug CocoaPods/Xcode 16+ sur GoogleUtilities_Privacy.bundle si le chemin diffère
+          RESOURCES_SCRIPT="platforms/ios/Pods/Target Support Files/Pods-Laser13/Pods-Laser13-resources.sh"
+          if [ -f "$RESOURCES_SCRIPT" ]; then
+            sed -i '' 's|${BUILT_PRODUCTS_DIR}/GoogleUtilities/GoogleUtilities_Privacy.bundle|${BUILT_PRODUCTS_DIR}/GoogleUtilities-GoogleUtilities_Privacy/GoogleUtilities_Privacy.bundle|g' "$RESOURCES_SCRIPT"
+          fi
+
       - name: Set up keychain to be used for codesigning using Codemagic CLI 'keychain' command
         script: |
           keychain initialize
@@ -62,25 +67,33 @@ workflows:
           xcode-project use-profiles
       - name: Build iOS
         script: |
-          package_type=$(defaults read ~/export_options.plist method)
-          identity=$(defaults read ~/export_options.plist signingCertificate)
-          team=$(defaults read ~/export_options.plist teamID)
-          profile=$(find '/Users/builder/Library/MobileDevice/Provisioning Profiles' -name "*.mobileprovision")
-          profile_uuid=$(grep UUID -A1 -a "$profile" | grep -io "[-A-F0-9]\{36\}")
-        
-          cat <<EOF > build.json
-              {
-                "ios": {
-                  "release": {
-                    "codeSignIdentity": "$identity",
-                    "developmentTeam": "$team",
-                    "packageType": "$package_type",
-                    "provisioningProfile": "$profile_uuid"
-                  }
-                }
-              }
-          EOF
-          cordova build ios --release --device --buildConfig='build.json' 
+          cordova prepare ios
+          xcode-project use-profiles
+          xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+      
+     # - name: Build iOS
+     #   script: |
+     #     package_type=$(defaults read ~/export_options.plist method)
+     #     identity=$(defaults read ~/export_options.plist signingCertificate)
+     #     team=$(defaults read ~/export_options.plist teamID)
+     #     profile=$(find '/Users/builder/Library/MobileDevice/Provisioning Profiles' -name "*.mobileprovision")
+     #     profile_uuid=$(grep UUID -A1 -a "$profile" | grep -io "[-A-F0-9]\{36\}")
+     #   
+     #     cat <<EOF > build.json
+     #         {
+     #           "ios": {
+     #             "release": {
+     #               "codeSignIdentity": "$identity",
+     #               "developmentTeam": "$team",
+     #               "packageType": "$package_type",
+     #               "provisioningProfile": "$profile_uuid"
+      #            }
+      #          }
+      #        }
+      #    EOF
+      #    cordova build ios --release --device --buildConfig='build.json' 
     artifacts:
       - /Users/builder/clone/platforms/ios/build/device/*.ipa
       - /tmp/xcodebuild_logs/*.log           
