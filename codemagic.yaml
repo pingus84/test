@@ -30,6 +30,10 @@ workflows:
         script: |
           cordova platform remove ios --nosave
           cordova platform add ios --confirm --no-interactive --noresources --save
+          
+          # Force le linkage statique si use_frameworks! est utilisé par Cordova
+          sed -i '' 's/use_frameworks!/use_frameworks! :linkage => :static/g' platforms/ios/Podfile
+          
           cat << 'EOF' >> platforms/ios/Podfile
 
           post_install do |installer|
@@ -44,7 +48,6 @@ workflows:
           end
           EOF
           (cd platforms/ios && pod install --repo-update)
-
       - name: Set up keychain to be used for codesigning using Codemagic CLI 'keychain' command
         script: |
           keychain initialize
