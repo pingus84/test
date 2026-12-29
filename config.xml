@@ -38,6 +38,12 @@
     <allow-intent href="geo:*" />
 
     <platform name="ios">
+
+	
+    <preference name="deployment-target" value="12.0" />
+    <preference name="pods_ios_min_version" value="12.0" />
+
+		
         <allow-intent href="itms:*" />
         <allow-intent href="itms-apps:*" />
     </platform>
