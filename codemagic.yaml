@@ -13,8 +13,8 @@ workflows:
         XCODE_WORKSPACE: "platforms/ios/Laser13.xcworkspace" # <-- Put the name of your workspace here.
         XCODE_SCHEME: "Laser13" # <-- Put the name of your scheme here.       
         BUNDLE_ID: "com.application.laser13" # <-- Put your Bundle Id here.
-      xcode: 27
-      node: v16.11.1
+      xcode: 26.2
+      node: >=20.17.0
       npm: 6
     cache:
       cache_paths:
@@ -90,11 +90,11 @@ workflows:
               }
           EOF
 
-            xcode-project build-ipa \
-            --workspace "$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+       #     xcode-project build-ipa \
+       #     --workspace "$XCODE_WORKSPACE" \
+       #     --scheme "$XCODE_SCHEME"
           
-       #   cordova build ios --release --device --buildConfig='build.json' 
+          cordova build ios --release --device --buildConfig='build.json' 
     artifacts:
       - build/ios/ipa/*.ipa
       - /Users/builder/clone/platforms/ios/build/device/*.ipa
