@@ -68,9 +68,8 @@ workflows:
       - name: Build iOS
         script: |
           cordova prepare ios
-          xcode-project use-profiles
+          #xcode-project use-profiles
         
-          
           package_type=$(defaults read ~/export_options.plist method)
           identity=$(defaults read ~/export_options.plist signingCertificate)
           team=$(defaults read ~/export_options.plist teamID)
@@ -92,7 +91,8 @@ workflows:
        #     xcode-project build-ipa \
        #     --workspace "$XCODE_WORKSPACE" \
        #     --scheme "$XCODE_SCHEME"
-          cordova build ios --release --device --buildConfig='build.json' 
+          cordova build ios --release --device --buildConfig='build.json'
+          
     artifacts:
       - build/ios/ipa/*.ipa
       - /Users/builder/clone/platforms/ios/build/device/*.ipa
