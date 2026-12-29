@@ -14,7 +14,7 @@ workflows:
         XCODE_SCHEME: "Laser13" # <-- Put the name of your scheme here.       
         BUNDLE_ID: "com.application.laser13" # <-- Put your Bundle Id here.
       xcode: 26.2
-      node: >=20.17.0
+      node: 20.17.0
       npm: 6
     cache:
       cache_paths:
