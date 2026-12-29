@@ -73,26 +73,27 @@ workflows:
             --workspace "$XCODE_WORKSPACE" \
             --scheme "$XCODE_SCHEME"
           
-          package_type=$(defaults read ~/export_options.plist method)
-          identity=$(defaults read ~/export_options.plist signingCertificate)
-          team=$(defaults read ~/export_options.plist teamID)
-          profile=$(find '/Users/builder/Library/MobileDevice/Provisioning Profiles' -name "*.mobileprovision")
-          profile_uuid=$(grep UUID -A1 -a "$profile" | grep -io "[-A-F0-9]\{36\}")
+        #  package_type=$(defaults read ~/export_options.plist method)
+        #  identity=$(defaults read ~/export_options.plist signingCertificate)
+        #  team=$(defaults read ~/export_options.plist teamID)
+        #  profile=$(find '/Users/builder/Library/MobileDevice/Provisioning Profiles' -name "*.mobileprovision")
+        #  profile_uuid=$(grep UUID -A1 -a "$profile" | grep -io "[-A-F0-9]\{36\}")
         
-          cat <<EOF > build.json
-              {
-                "ios": {
-                  "release": {
-                    "codeSignIdentity": "$identity",
-                    "developmentTeam": "$team",
-                    "packageType": "$package_type",
-                    "provisioningProfile": "$profile_uuid"
-                  }
-                }
-              }
-          EOF
+       #   cat <<EOF > build.json
+       #       {
+       #         "ios": {
+       #           "release": {
+       #             "codeSignIdentity": "$identity",
+       #             "developmentTeam": "$team",
+       #             "packageType": "$package_type",
+       #             "provisioningProfile": "$profile_uuid"
+       #           }
+       #         }
+       #       }
+       #   EOF
           cordova build ios --release --device --buildConfig='build.json' 
     artifacts:
+      - build/ios/ipa/*.ipa
       - /Users/builder/clone/platforms/ios/build/device/*.ipa
       - /tmp/xcodebuild_logs/*.log           
     publishing:
