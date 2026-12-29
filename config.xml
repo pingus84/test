@@ -39,9 +39,6 @@
 
     <platform name="ios">
 
-	
-    <preference name="deployment-target" value="13.0" />
-    <preference name="pods_ios_min_version" value="13.0" />
 
 		
         <allow-intent href="itms:*" />
@@ -76,8 +73,8 @@
 
 	    <preference name="TopActivityIndicator" value="none"/>
 
-    <preference name="deployment-target" value="13.0" />
-    <preference name="pods_ios_min_version" value="13.0" />
+    <preference name="deployment-target" value="15.0" />
+    <preference name="pods_ios_min_version" value="15.0" />
 
 		
         <icon height="1024" src="res/icons/ios/icon-1024.png" width="1024" />
